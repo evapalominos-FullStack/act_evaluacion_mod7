@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Países del Mundo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:     #f0f4f8;
+      --white:  #ffffff;
+      --gray1:  #1a202c;
+      --gray2:  #718096;
+      --gray3:  #e2e8f0;
+      --accent: #3182ce;
+      --accent2:#2b6cb0;
+      --red:    #e53e3e;
+      --green:  #38a169;
+      --radius: 12px;
+      --shadow: 0 2px 16px rgba(0,0,0,.08);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--gray1);
+      min-height: 100vh;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    header h1 { font-size: 22px; font-weight: 700; }
+
+    /* ── Layout ───────────────────────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+    }
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+      header { padding: 16px 20px; }
+    }
+
+    /* ── Card ─────────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--gray3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Controles lista ──────────────────────────────────── */
+    .controles {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .controles label { font-size: 14px; color: var(--gray2); }
+    .controles select {
+      border: 1.5px solid var(--gray3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+    .paginacion {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      justify-content: flex-end;
+    }
+    .paginacion span { font-size: 13px; color: var(--gray2); }
+
+    /* ── Tabla ────────────────────────────────────────────── */
+    .tabla-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 2px solid var(--gray3);
+      background: #f7fafc;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--gray3); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-europa  { background: #bee3f8; color: #2b6cb0; }
+    .badge-america { background: #c6f6d5; color: #276749; }
+    .badge-asia    { background: #fefcbf; color: #744210; }
+    .badge-otro    { background: #e2e8f0; color: #4a5568; }
+
+    /* ── Formularios ──────────────────────────────────────── */
+    .form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+    .form-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .form-field input {
+      border: 1.5px solid var(--gray3);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-field input:focus { border-color: var(--accent); }
+
+    /* ── Botones ──────────────────────────────────────────── */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, opacity .2s;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent2); }
+    .btn-danger  { background: var(--red); color: #fff; }
+    .btn-danger:hover:not(:disabled)  { background: #c53030; }
+    .btn-nav {
+      background: var(--white);
+      border: 1.5px solid var(--gray3);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .btn-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-nav:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Mensajes ─────────────────────────────────────────── */
+    .msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 12px;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.success { background: #c6f6d5; color: #276749; }
+    .msg.error   { background: #fed7d7; color: #9b2c2c; }
+    .msg.warning { background: #fefcbf; color: #744210; }
+
+    /* ── Loading ──────────────────────────────────────────── */
+    .loading-row td {
+      text-align: center;
+      color: var(--gray2);
+      padding: 32px;
+      font-size: 14px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 2px solid var(--gray3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Separador ────────────────────────────────────────── */
+    .sep { border: none; border-top: 1px solid var(--gray3); margin: 20px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:28px">🌍</span>
+  <h1>Países del Mundo</h1>
+</header>
+
+<main>
+
+  <!-- ── COLUMNA IZQUIERDA: Lista ──────────────────────────── -->
+  <div class="card">
+    <h2>📋 Lista de Países</h2>
+
+    <div class="controles">
+      <label for="limite">Registros por página:</label>
+      <select id="limite" onchange="reiniciarLista()">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+      </select>
+      <span id="info-pagina" style="font-size:13px;color:var(--gray2);margin-left:auto"></span>
+    </div>
+
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>País</th>
+            <th>Continente</th>
+            <th>Población</th>
+            <th>PIB 2019</th>
+            <th>PIB 2020</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr class="loading-row">
+            <td colspan="5"><span class="spinner"></span> Cargando…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion">
+      <button class="btn-nav" id="btn-anterior" onclick="paginar(-1)" disabled>← Anterior</button>
+      <span id="pagina-actual">Página 1</span>
+      <button class="btn-nav" id="btn-siguiente" onclick="paginar(1)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ── COLUMNA DERECHA: Formularios ──────────────────────── -->
+  <div style="display:flex;flex-direction:column;gap:24px">
+
+    <!-- Agregar país -->
+    <div class="card">
+      <h2>➕ Agregar País</h2>
+
+      <div class="form-field">
+        <label>Nombre</label>
+        <input type="text" id="add-nombre" placeholder="Chile" />
+      </div>
+      <div class="form-field">
+        <label>Continente</label>
+        <input type="text" id="add-continente" placeholder="America" />
+      </div>
+      <div class="form-field">
+        <label>Población</label>
+        <input type="number" id="add-poblacion" placeholder="19107216" min="0" />
+      </div>
+      <div class="form-field">
+        <label>PIB 2019 (USD per cápita)</label>
+        <input type="number" id="add-pib2019" placeholder="16280" min="0" />
+      </div>
+      <div class="form-field">
+        <label>PIB 2020 (USD per cápita)</label>
+        <input type="number" id="add-pib2020" placeholder="15850" min="0" />
+      </div>
+
+      <button class="btn btn-primary" id="btn-agregar" onclick="agregarPais()">
+        Agregar País
+      </button>
+      <div class="msg" id="msg-agregar"></div>
+    </div>
+
+    <!-- Eliminar país -->
+    <div class="card">
+      <h2>🗑️ Eliminar País</h2>
+
+      <div class="form-field">
+        <label>Nombre del país a eliminar</label>
+        <input type="text" id="del-nombre" placeholder="México" />
+      </div>
+
+      <button class="btn btn-danger" id="btn-eliminar" onclick="eliminarPais()">
+        Eliminar País
+      </button>
+      <div class="msg" id="msg-eliminar"></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// Estado de paginación
+// ══════════════════════════════════════════════════════════════════════════════
+let offsetActual = 0;
+let hayMasPaginas = false;
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function getLimite() {
+  return parseInt(document.getElementById('limite').value);
+}
+
+function mostrarMensaje(id, texto, tipo) {
+  const el = document.getElementById(id);
+  el.textContent = texto;
+  el.className = `msg show ${tipo}`;
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function badgeContinente(continente) {
+  if (!continente) return '<span class="badge badge-otro">—</span>';
+  const c = continente.toLowerCase();
+  if (c.includes('europa'))  return `<span class="badge badge-europa">${continente}</span>`;
+  if (c.includes('america')) return `<span class="badge badge-america">${continente}</span>`;
+  if (c.includes('asia'))    return `<span class="badge badge-asia">${continente}</span>`;
+  return `<span class="badge badge-otro">${continente}</span>`;
+}
+
+function formatNum(n) {
+  if (n == null) return '—';
+  return parseInt(n).toLocaleString('es-CL');
+}
+
+// ── Cargar lista ──────────────────────────────────────────────────────────
+async function cargarPaises(offset = 0) {
+  const limit = getLimite();
+  const tbody = document.getElementById('tabla-body');
+
+  tbody.innerHTML = `<tr class="loading-row"><td colspan="5"><span class="spinner"></span> Cargando…</td></tr>`;
+  document.getElementById('btn-anterior').disabled = true;
+  document.getElementById('btn-siguiente').disabled = true;
+
+  try {
+    const res  = await fetch(`/paises?limit=${limit}&offset=${offset}`);
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Error al cargar');
+
+    offsetActual  = offset;
+    hayMasPaginas = data.hayMas;
+
+    // Renderizar filas
+    if (!data.datos || data.datos.length === 0) {
+      tbody.innerHTML = `<tr class="loading-row"><td colspan="5">No hay países registrados</td></tr>`;
+    } else {
+      tbody.innerHTML = data.datos.map(p => `
+        <tr>
+          <td><strong>${p.nombre}</strong></td>
+          <td>${badgeContinente(p.continente)}</td>
+          <td>${formatNum(p.poblacion)}</td>
+          <td>$${formatNum(p.pib_2019)}</td>
+          <td>$${formatNum(p.pib_2020)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Actualizar controles de paginación
+    const pagina = Math.floor(offset / limit) + 1;
+    document.getElementById('pagina-actual').textContent = `Página ${pagina}`;
+    document.getElementById('info-pagina').textContent =
+      `Mostrando ${offset + 1}–${offset + data.datos.length}`;
+
+    document.getElementById('btn-anterior').disabled = offset === 0;
+    document.getElementById('btn-siguiente').disabled = !hayMasPaginas;
+
+  } catch (e) {
+    tbody.innerHTML = `<tr class="loading-row"><td colspan="5" style="color:var(--red)">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function reiniciarLista() {
+  cargarPaises(0);
+}
+
+function paginar(direccion) {
+  const limit     = getLimite();
+  const nuevoOffset = offsetActual + (direccion * limit);
+  if (nuevoOffset < 0) return;
+  cargarPaises(nuevoOffset);
+}
+
+// ── Agregar país ──────────────────────────────────────────────────────────
+async function agregarPais() {
+  const nombre     = document.getElementById('add-nombre').value.trim();
+  const continente = document.getElementById('add-continente').value.trim();
+  const poblacion  = document.getElementById('add-poblacion').value;
+  const pib_2019   = document.getElementById('add-pib2019').value;
+  const pib_2020   = document.getElementById('add-pib2020').value;
+
+  if (!nombre || !continente || !poblacion || !pib_2019 || !pib_2020) {
+    mostrarMensaje('msg-agregar', 'Todos los campos son requeridos', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('btn-agregar');
+  btn.disabled = true;
+  btn.textContent = 'Agregando…';
+
+  try {
+    const res  = await fetch('/paises', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, continente, poblacion, pib_2019, pib_2020 }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Error al agregar');
+
+    // Limpiar formulario
+    ['add-nombre','add-continente','add-poblacion','add-pib2019','add-pib2020']
+      .forEach(id => document.getElementById(id).value = '');
+
+    const msg = data.advertencia
+      ? `${data.mensaje} (${data.advertencia})`
+      : data.mensaje;
+
+    mostrarMensaje('msg-agregar', msg, data.advertencia ? 'warning' : 'success');
+    cargarPaises(offsetActual); // Refrescar lista
+
+  } catch (e) {
+    mostrarMensaje('msg-agregar', e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Agregar País';
+  }
+}
+
+// ── Eliminar país ─────────────────────────────────────────────────────────
+async function eliminarPais() {
+  const nombre = document.getElementById('del-nombre').value.trim();
+
+  if (!nombre) {
+    mostrarMensaje('msg-eliminar', 'Ingresa el nombre del país a eliminar', 'error');
+    return;
+  }
+
+  if (!confirm(`¿Estás seguro de eliminar "${nombre}"? Esta acción no se puede deshacer.`)) return;
+
+  const btn = document.getElementById('btn-eliminar');
+  btn.disabled = true;
+  btn.textContent = 'Eliminando…';
+
+  try {
+    const res  = await fetch(`/paises/${encodeURIComponent(nombre)}`, {
+      method: 'DELETE',
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Error al eliminar');
+
+    document.getElementById('del-nombre').value = '';
+
+    const msg = data.advertencia
+      ? `${data.mensaje} (${data.advertencia})`
+      : data.mensaje;
+
+    mostrarMensaje('msg-eliminar', msg, data.advertencia ? 'warning' : 'success');
+    cargarPaises(0); // Volver a primera página tras eliminar
+
+  } catch (e) {
+    mostrarMensaje('msg-eliminar', e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Eliminar País';
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+cargarPaises(0);
+</script>
+</body>
+</html>
